@@ -34,6 +34,7 @@
     <inceptionYear>2018</inceptionYear>
 
     <properties>
+        <bouncycastle.version>1.87</bouncycastle.version>
         <github.slug>okta/okta-commons-java</github.slug>
         <okta.commons.previousVersion>2.0.1</okta.commons.previousVersion>
         <kotlin.lib.version>2.2.0</kotlin.lib.version>
@@ -52,6 +53,22 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Pin Bouncy Castle (transitive via jjwt/okta-commons) to a patched release: CVE-2026-5588, CVE-2025-8916 -->
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcpkix-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcutil-jdk18on</artifactId>
+                <version>${bouncycastle.version}</version>
+            </dependency>
 
             <!-- child projects -->
             <dependency>

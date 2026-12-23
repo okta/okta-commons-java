@@ -24,7 +24,7 @@ jobs:
           
   jdk17:
     docker:
-      - image: cimg/openjdk:17.0.4
+      - image: cimg/openjdk:17.0.11
     environment:
         JVM_OPTS: -Xmx3200m
     steps: *build_steps
@@ -38,7 +38,7 @@ jobs:
 
   snyk-scan:
     docker:
-      - image: cimg/openjdk:17.0.4
+      - image: cimg/openjdk:17.0.11
     steps:
       - checkout
       - run: ./mvnw -ntp clean install -Pci -Dmaven.test.skip.exec=true
@@ -50,7 +50,7 @@ jobs:
 
   reversing-labs:
     docker:
-      - image: cimg/openjdk:17.0.4
+      - image: cimg/openjdk:17.0.11
     steps:
       - checkout
 
@@ -90,7 +90,7 @@ jobs:
               --repository $CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME \
               --commit $CIRCLE_SHA1 \
               --build-env "circleci" \
-              --suppress_output   
+              --suppress-output   
 workflows:
   build_and_test:
     jobs:
