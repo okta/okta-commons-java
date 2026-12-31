@@ -29,6 +29,7 @@ import com.okta.commons.http.authc.RequestAuthenticator;
 import com.okta.commons.http.config.HttpClientConfiguration;
 import com.okta.commons.http.config.Proxy;
 import com.okta.commons.lang.Strings;
+import nl.altindag.ssl.SSLFactory;
 import okhttp3.CookieJar;
 import okhttp3.Credentials;
 import okhttp3.HttpUrl;
@@ -51,7 +52,10 @@ import java.net.InetSocketAddress;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
+
+import javax.net.ssl.X509ExtendedTrustManager;
 
 /**
  */
@@ -107,8 +111,16 @@ public class OkHttpRequestExecutor implements RequestExecutor {
         clientBuilder.cookieJar(CookieJar.NO_COOKIES);
         clientBuilder.retryOnConnectionFailure(true); // fix for https://github.com/square/okhttp/issues/2738
 
-        if (Objects.nonNull(httpClientConfiguration.getSslFactory())) {
-            clientBuilder.sslSocketFactory(httpClientConfiguration.getSslFactory().getSslSocketFactory());
+        SSLFactory sslFactory = httpClientConfiguration.getSslFactory();
+        if (Objects.nonNull(sslFactory)) {
+            // OkHttp's single-argument sslSocketFactory(SSLSocketFactory) throws on JDK 9+ and JDK 8u252+,
+            // so pass the factory's trust manager along with the socket factory.
+            Optional<X509ExtendedTrustManager> trustManager = sslFactory.getTrustManager();
+            if (trustManager.isPresent()) {
+                clientBuilder.sslSocketFactory(sslFactory.getSslSocketFactory(), trustManager.get());
+            } else {
+                clientBuilder.sslSocketFactory(sslFactory.getSslSocketFactory());
+            }
         }
 
         final Proxy sdkProxy = httpClientConfiguration.getProxy();

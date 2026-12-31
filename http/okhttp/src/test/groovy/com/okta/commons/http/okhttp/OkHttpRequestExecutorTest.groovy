@@ -30,6 +30,7 @@ import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.ResponseBody
+import nl.altindag.ssl.SSLFactory
 import okio.Buffer
 import org.testng.Assert
 import org.testng.annotations.DataProvider
@@ -71,6 +72,23 @@ class OkHttpRequestExecutorTest {
         assertThat response.body, notNullValue()
         assertThat response.body.read(), is(-1)
         assertThat response.httpStatus, is(200)
+    }
+
+    @Test
+    void testClientConfigurationWithSslFactory() {
+
+        def sslFactory = SSLFactory.builder()
+            .withDefaultTrustMaterial()
+            .build()
+
+        def clientConfig = new HttpClientConfiguration()
+        clientConfig.setSslFactory(sslFactory)
+
+        // OkHttp rejects sslSocketFactory(SSLSocketFactory) on JDK 9+, so building the client must not throw
+        def client = OkHttpRequestExecutor.configureOkHttpClient(clientConfig, new OkHttpClient.Builder())
+
+        assertThat client.sslSocketFactory(), notNullValue()
+        assertThat client.x509TrustManager(), sameInstance(sslFactory.getTrustManager().get())
     }
 
     @Test
